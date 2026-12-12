@@ -451,19 +451,74 @@ var armed=0;function confirmTwice(){var now=Date.now();if(now-armed<4000){armed=
 async function rotate(dir){var p=pages[cur],i=await loadImg(p.src);p.src=toData(i,i.width,i.height,0,0,i.width,i.height,dir);refresh()}
 $("b-rl").onclick=function(){rotate(3)};$("b-rr").onclick=function(){rotate(1)};
 var cropOn=false,box=null,st=null;
-function cancelCrop(){cropOn=false;box=null;$("cropbox").classList.add("hide");$("b-apply").classList.add("hide");$("b-crop").classList.remove("on")}
-$("b-crop").onclick=function(){if(cropOn)return cancelCrop();cropOn=true;$("b-crop").classList.add("on");toast("Seret pada gambar untuk memilih area")};
-var cw=$("cw");
-cw.addEventListener("pointerdown",function(e){if(!cropOn)return;var r=$("cv").getBoundingClientRect();st={x:e.clientX-r.left,y:e.clientY-r.top,r:r};cw.setPointerCapture(e.pointerId)});
-cw.addEventListener("pointermove",function(e){if(!st)return;var r=st.r,x=Math.max(0,Math.min(r.width,e.clientX-r.left)),y=Math.max(0,Math.min(r.height,e.clientY-r.top));
-  box={x:Math.min(st.x,x),y:Math.min(st.y,y),w:Math.abs(x-st.x),h:Math.abs(y-st.y),W:r.width,H:r.height};
-  var b=$("cropbox");b.classList.remove("hide");b.style.cssText="left:"+box.x+"px;top:"+box.y+"px;width:"+box.w+"px;height:"+box.h+"px"});
-cw.addEventListener("pointerup",function(){st=null;if(box&&box.w>20&&box.h>20)$("b-apply").classList.remove("hide")});
-$("b-apply").onclick=async function(){var p=pages[cur],i=await loadImg(p.src),k=i.width/box.W,
-  sx=Math.round(box.x*k),sy=Math.round(box.y*k),sw=Math.round(box.w*k),sh=Math.round(box.h*k);
-  p.src=toData(i,sw,sh,sx,sy,sw,sh,0);cancelCrop();refresh()};
+function cancelCrop(){
+  cropOn=false;box=null;st=null;
+  $("cropbox").classList.add("hide");
+  $("b-apply").classList.add("hide");
+  $("b-crop").classList.remove("on");
+}
+$("b-crop").onclick=function(){
+  if(cur<0||!pages.length)return toast("Pilih halaman terlebih dahulu");
+  if(cropOn)return cancelCrop();
+  cropOn=true;box=null;st=null;
+  $("cropbox").classList.add("hide");
+  $("b-apply").classList.add("hide");
+  $("b-crop").classList.add("on");
+  toast("Tekan lalu seret pada gambar untuk memilih area potong");
+};
+var cw=$("cw"),cv=$("cv");
+function cropPoint(e){
+  var r=cv.getBoundingClientRect();
+  return {x:Math.max(0,Math.min(r.width,e.clientX-r.left)),
+          y:Math.max(0,Math.min(r.height,e.clientY-r.top)),rect:r};
+}
+cw.addEventListener("pointerdown",function(e){
+  if(!cropOn||cur<0||!pages.length)return;
+  e.preventDefault();
+  var p=cropPoint(e);
+  st={x:p.x,y:p.y,rect:p.rect};
+  box=null;
+  try{cw.setPointerCapture(e.pointerId)}catch(err){}
+  $("cropbox").classList.remove("hide");
+  $("b-apply").classList.add("hide");
+});
+cw.addEventListener("pointermove",function(e){
+  if(!cropOn||!st)return;
+  e.preventDefault();
+  var p=cropPoint(e),r=st.rect,cwRect=cw.getBoundingClientRect();
+  box={x:Math.min(st.x,p.x),y:Math.min(st.y,p.y),
+       w:Math.abs(p.x-st.x),h:Math.abs(p.y-st.y),
+       W:r.width,H:r.height,offsetX:r.left-cwRect.left,offsetY:r.top-cwRect.top};
+  var b=$("cropbox");
+  b.classList.remove("hide");
+  b.style.left=(box.offsetX+box.x)+"px";
+  b.style.top=(box.offsetY+box.y)+"px";
+  b.style.width=box.w+"px";b.style.height=box.h+"px";
+});
+function finishCropSelection(){
+  st=null;
+  if(box&&box.w>=12&&box.h>=12)$("b-apply").classList.remove("hide");
+  else {box=null;$("cropbox").classList.add("hide");$("b-apply").classList.add("hide");}
+}
+cw.addEventListener("pointerup",function(e){
+  if(!cropOn||!st)return;
+  e.preventDefault();finishCropSelection();
+});
+cw.addEventListener("pointercancel",function(){if(st)finishCropSelection();});
+$("b-apply").onclick=async function(){
+  if(!box||cur<0||!pages[cur])return toast("Pilih area potong terlebih dahulu");
+  var p=pages[cur],i=await loadImg(p.src);
+  var sx=Math.max(0,Math.min(i.width-1,Math.round(box.x*(i.width/box.W))));
+  var sy=Math.max(0,Math.min(i.height-1,Math.round(box.y*(i.height/box.H))));
+  var sw=Math.max(1,Math.min(i.width-sx,Math.round(box.w*(i.width/box.W))));
+  var sh=Math.max(1,Math.min(i.height-sy,Math.round(box.h*(i.height/box.H))));
+  if(sw<2||sh<2)return toast("Area potong terlalu kecil");
+  p.src=toData(i,sw,sh,sx,sy,sw,sh,0);
+  cancelCrop();refresh();toast("Potongan berhasil diterapkan");
+};
 
 /* ---------- Export & storage ---------- */
+
 async function flat(p){var c=document.createElement("canvas");await render(p,c);return c}
 $("b-pdf").onclick=async function(){
   if(!window.jspdf)return toast("Pustaka PDF gagal dimuat. Periksa koneksi internet.");
