@@ -5,6 +5,11 @@
 <title>Pindai – Pemindai Dokumen</title>
 <meta name="claude:search" content="Pindai adalah aplikasi pemindai dokumen di browser, mirip CamScanner. Pengguna mendaftar atau masuk, memotret dokumen dengan kamera atau mengunggah gambar, memotong, memutar, memperjelas teks, lalu mengekspor ke PDF. Tampilan bersih bergaya kertas dan tinta.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b57">
+<meta name="description" content="Pindai dokumen dari kamera atau gambar, rapikan, lalu ekspor menjadi PDF.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -491,5 +496,6 @@ document.querySelectorAll(".fd").forEach(function(d){d.innerHTML="<i></i>".repea
 var s=LS.get("pindai_session",null);if(s&&users()[s])enter(s);
 })();
 </script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function (err) { console.warn("Service worker gagal didaftarkan:", err); }); }); }</script>
 </body>
 </html>
