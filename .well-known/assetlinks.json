@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.scanku_self.twa",
+    "sha256_cert_fingerprints": ["60:0D:E1:86:61:83:BF:2B:C7:73:3E:A0:DB:0B:3F:3C:1E:A3:95:B3:0B:5D:13:5B:F8:B9:CC:44:32:2C:CE:16"]
+  }
+}]
